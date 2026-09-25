@@ -15,13 +15,16 @@ import re
 import smtplib
 import sys
 from email.message import EmailMessage
+from dotenv import load_dotenv
+
+load_dotenv()
 
 import requests
 from bs4 import BeautifulSoup
 
 # Defaults used when no arguments are given. Replace with your own product and target price.
-DEFAULT_URL = "https://www.amazon.com/dp/B0BSHF7WHW"
-DEFAULT_THRESHOLD = 100.0
+DEFAULT_URL = os.getenv("DEFAULT_PRODUCT_URL")
+DEFAULT_THRESHOLD = os.getenv("DEFAULT_PRICE_THRESHOLD")
 
 HEADERS = {
     "User-Agent": (
