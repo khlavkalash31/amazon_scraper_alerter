@@ -29,40 +29,35 @@ chmod 600 .env
 
 ## Usage
 
+Set `DEFAULT_PRODUCT_URL` and `DEFAULT_PRICE_THRESHOLD` in `.env`, then use `run_price_alert.sh`.
+Any arguments are passed through to `price_alert.py`:
+
 ```bash
-# Uses DEFAULT_URL and DEFAULT_THRESHOLD from the top of price_alert.py
-.venv/bin/python price_alert.py
+# Uses the defaults from .env
+./run_price_alert.sh
 
 # Custom product and threshold
-.venv/bin/python price_alert.py "https://www.amazon.com/dp/XXXXXXXXXX" 49.99
+./run_price_alert.sh "https://www.amazon.it/dp/XXXXXXXXXX" 49.99
 
 # Check the price without sending an email
-.venv/bin/python price_alert.py --dry-run
+./run_price_alert.sh --dry-run
 ```
-
-Edit `DEFAULT_URL` and `DEFAULT_THRESHOLD` at the top of `price_alert.py` to change the defaults.
 
 Exit codes: `0` ok (alert sent or not needed), `1` could not read the price, `2` could not send the email.
 
 ## Run at every login
 
-`price-alert.service` is a systemd user service that runs the check each time you log in,
-after waiting up to 2 minutes for the network. It reads credentials from `.env`.
+`price-alert.desktop` is a GNOME autostart entry that runs `run_price_alert.sh --at-login` each time
+you log in to the desktop. In that mode the script waits up to 2 minutes for the network and appends
+its output to `logs/price_alert.log`.
 
 ```bash
-ln -sf "$PWD/price-alert.service" ~/.config/systemd/user/price-alert.service
-systemctl --user daemon-reload
-systemctl --user enable price-alert.service
+ln -sf "$PWD/price-alert.desktop" ~/.config/autostart/price-alert.desktop   # enable
+rm ~/.config/autostart/price-alert.desktop                                   # disable
 ```
 
-The unit assumes the project lives in `~/amazon_scraper_alert`; edit the paths if you move it.
-To add a URL and threshold, append them to the `ExecStart=` line.
-
-```bash
-systemctl --user start price-alert.service    # run it now
-journalctl --user -u price-alert.service      # see the output
-systemctl --user disable price-alert.service  # stop running at login
-```
+The entry uses the absolute path `/home/flavio/amazon_scraper_alert`; edit `Exec=` if you move the project.
+It runs on login, not on screen unlock or resume from suspend.
 
 ## Notes
 

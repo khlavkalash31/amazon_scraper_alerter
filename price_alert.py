@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Check an Amazon product price and send a Gmail alert when it drops below a threshold.
 
-Meant to be run at login (see price-alert.service). Gmail credentials are read from
+Meant to be run at login via run_price_alert.sh. Gmail credentials are read from
 environment variables, or from a .env file next to this script:
     GMAIL_USER          the Gmail address that sends the alert
     GMAIL_APP_PASSWORD  a Gmail app password (not your normal password)
     ALERT_TO            recipient address (optional, defaults to GMAIL_USER)
+    DEFAULT_PRODUCT_URL      product checked when no URL argument is given
+    DEFAULT_PRICE_THRESHOLD  threshold used when no threshold argument is given
 """
 
 import argparse
@@ -17,12 +19,12 @@ import sys
 from email.message import EmailMessage
 from dotenv import load_dotenv
 
-load_dotenv()
+load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
 
 import requests
 from bs4 import BeautifulSoup
 
-# Defaults used when no arguments are given. Replace with your own product and target price.
+# Defaults used when no arguments are given; set them in .env.
 DEFAULT_URL = os.getenv("DEFAULT_PRODUCT_URL")
 DEFAULT_THRESHOLD = os.getenv("DEFAULT_PRICE_THRESHOLD")
 
@@ -47,21 +49,6 @@ PRICE_SELECTORS = [
 ]
 
 log = logging.getLogger("price_alert")
-
-
-def load_env_file(path):
-    """Load KEY=value lines from path into os.environ, without overriding existing variables."""
-    try:
-        with open(path) as f:
-            lines = f.readlines()
-    except FileNotFoundError:
-        return
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, _, value = line.removeprefix("export ").partition("=")
-        os.environ.setdefault(key.strip(), value.strip().strip("'\""))
 
 
 def parse_price(text):
@@ -146,13 +133,13 @@ def send_alert(title, price, threshold, url):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Email an alert when an Amazon price drops below a threshold.")
-    parser.add_argument("url", nargs="?", default=DEFAULT_URL, help=f"product page URL (default: {DEFAULT_URL})")
+    parser.add_argument("url", nargs="?", default=DEFAULT_URL, help="product page URL (default: %(default)s)")
     parser.add_argument("threshold", nargs="?", type=float, default=DEFAULT_THRESHOLD,
-                        help=f"alert when the price is below this (default: {DEFAULT_THRESHOLD})")
+                        help="alert when the price is below this (default: %(default)s)")
     parser.add_argument("--dry-run", action="store_true", help="check the price but do not send email")
     args = parser.parse_args(argv)
-
-    load_env_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+    if not args.url or args.threshold is None:
+        parser.error("give a URL and threshold, or set DEFAULT_PRODUCT_URL and DEFAULT_PRICE_THRESHOLD in .env")
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Amazon price alert
+Comment=Check the Amazon price at every login
+Exec=/home/flavio/amazon_scraper_alert/run_price_alert.sh --at-login
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
