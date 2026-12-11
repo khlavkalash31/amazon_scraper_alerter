@@ -17,4 +17,4 @@ if [[ "${1:-}" == "--at-login" ]]; then
     nm-online -q -t 120 || echo "$(date '+%F %T') network not up after 120s, trying anyway"
 fi
 
-exec .venv/bin/python price_alert.py "$@"
+exec /home/flavio/MyPyEnv/bin/python price_alert.py "$@"

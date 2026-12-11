@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Tavolo da biliardo Black Norman Light",
+    "url": "https://www.amazon.it/dp/B00XWS78J8",
+    "threshold": 500,
+    "min_discount_pct": null
+  },
+  {
+    "name": "Versace Eros Eau de Toilette 100 ml",
+    "url": "https://www.amazon.it/dp/B00B4TR3KG",
+    "threshold": 60,
+    "min_discount_pct": 10
+  },
+  {
+    "name": "Versace Eros Eau de Parfum 100 ml",
+    "url": "https://www.amazon.it/dp/B08F5FMLCQ",
+    "threshold": 65,
+    "min_discount_pct": 15
+  },
+  {
+    "name": "De'Longhi EC260.BK macchina espresso",
+    "url": "https://www.amazon.it/dp/B085J8LBXF",
+    "threshold": 90,
+    "min_discount_pct": null
+  }
+]
